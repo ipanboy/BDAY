@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170810">
+<title>Happy Birthday — A Page Just For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ============ HOW TO EDIT THIS PAGE ============
+     1. Search for "EDIT:" comments — those mark the text you'll want to
+        personalize (name, message, wishes, song).
+     2. Photos: in the "Moments I Hold Onto" section, swap each
+        .memory-photo div's background-image (or drop in an <img> tag).
+     3. Song: add your own audio file's web address to the <audio> tag's
+        <source src="..."> near the bottom of the HTML.
+     4. When you're happy with it, this is one plain HTML file — you can
+        upload it as-is to Vercel, Netlify, GitHub Pages, or anywhere
+        that hosts static sites.
+     ================================================ */
+
+  :root{
+    --bg-deep:   #170810;
+    --bg-mid:    #2a0f1d;
+    --bg-soft:   #3a1726;
+    --rose:      #e6a0b7;
+    --rose-soft: #f2c9d6;
+    --gold:      #d8b06a;
+    --cream:     #f5e9e6;
+    --cream-dim: rgba(245,233,230,0.62);
+    --cream-dim2:rgba(245,233,230,0.42);
+    --card-bg:   rgba(255,255,255,0.04);
+    --card-bd:   rgba(255,255,255,0.09);
+    --shadow:    rgba(10,2,6,0.55);
+    --serif:     'Cormorant Garamond', Georgia, serif;
+    --body:      'EB Garamond', Georgia, serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(60% 45% at 50% 0%, var(--bg-soft), transparent 70%),
+      linear-gradient(180deg, var(--bg-deep), var(--bg-mid) 40%, var(--bg-deep));
+    color:var(--cream);
+    font-family:var(--body);
+    overflow-x:hidden;
+  }
+  body.locked{ overflow:hidden; height:100vh; }
+
+  h1,h2{ font-family:var(--serif); font-weight:500; margin:0; line-height:1.12; }
+  p{ margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--rose); color:var(--bg-deep); }
+
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:4px;
+    border-radius:4px;
+  }
+
+  .eyebrow{
+    font-family:var(--body);
+    text-transform:uppercase;
+    letter-spacing:.22em;
+    font-size:.72rem;
+    color:var(--gold);
+    opacity:.85;
+    margin:0 0 .9rem;
+  }
+
+  .glow{
+    font-style:italic;
+    background:linear-gradient(100deg, var(--rose-soft), var(--gold) 55%, var(--rose-soft));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  /* ---------- ambient petal field ---------- */
+  .petal-field{
+    position:fixed; inset:0; pointer-events:none; z-index:2; overflow:hidden;
+  }
+  .petal{
+    position:absolute; top:-8%;
+    left:var(--x);
+    width:var(--size); height:var(--size);
+    opacity:.55;
+    animation:drift var(--duration) linear var(--delay) infinite;
+    will-change:transform;
+  }
+  .petal svg{ width:100%; height:100%; display:block; }
+  @keyframes drift{
+    0%   { transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    8%   { opacity:.55; }
+    92%  { opacity:.4; }
+    100% { transform:translateY(112vh) translateX(var(--sway)) rotate(360deg); opacity:0; }
+  }
+
+  /* ---------- intro gift overlay ---------- */
+  .intro-overlay{
+    position:fixed; inset:0; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6rem;
+    background:radial-gradient(60% 50% at 50% 40%, var(--bg-soft), var(--bg-deep) 75%);
+    transition:opacity .9s ease, visibility .9s ease;
+  }
+  .intro-overlay.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+
+  .gift-box{
+    position:relative; width:128px; height:108px; background:none; border:none; padding:0;
+    transform-origin:50% 100%;
+  }
+  .gift-lid, .gift-body{
+    position:absolute; left:0; width:100%;
+    border-radius:6px;
+    background:linear-gradient(155deg, #c5546f, #8e2f49);
+    box-shadow:0 18px 36px var(--shadow);
+    transition:transform .7s cubic-bezier(.2,.8,.2,1), opacity .6s ease;
+  }
+  .gift-body{ top:34px; height:74px; }
+  .gift-lid{ top:14px; height:26px; border-radius:8px; }
+  .gift-ribbon-v{
+    position:absolute; left:50%; top:14px; width:14px; height:94px; transform:translateX(-50%);
+    background:linear-gradient(180deg, var(--gold), #b8893f);
+    transition:transform .7s ease, opacity .6s ease;
+  }
+  .gift-ribbon-h{
+    position:absolute; left:0; top:42px; width:100%; height:14px;
+    background:linear-gradient(90deg, var(--gold), #b8893f);
+    transition:transform .7s ease, opacity .6s ease;
+  }
+  .gift-bow{
+    position:absolute; left:50%; top:-6px; width:46px; height:26px; transform:translateX(-50%);
+    background:transparent;
+  }
+  .gift-bow::before, .gift-bow::after{
+    content:""; position:absolute; width:22px; height:20px; border-radius:50% 50% 0 50%;
+    background:var(--gold);
+    top:0;
+  }
+  .gift-bow::before{ left:0; transform:rotate(-15deg); }
+  .gift-bow::after{ right:0; transform:scaleX(-1) rotate(-15deg); }
+
+  .gift-box.opened .gift-lid{ transform:translateY(-46px) rotate(-8deg); opacity:0; }
+  .gift-box.opened .gift-ribbon-v,
+  .gift-box.opened .gift-ribbon-h{ opacity:0; transform:scale(1.3); }
+  .gift-box.opened .gift-body{ transform:scaleY(.86) translateY(6px); box-shadow:0 0 80px 10px rgba(230,160,183,.45); }
+
+  .intro-hint{
+    font-size:.85rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--cream-dim); opacity:.8;
+    animation:pulseHint 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseHint{ 0%,100%{opacity:.5;} 50%{opacity:.95;} }
+
+  /* ---------- shared section rhythm ---------- */
+  .page section{
+    position:relative; z-index:3;
+    max-width:880px; margin:0 auto;
+    padding:7.5rem 1.5rem;
+    text-align:center;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:4rem; }
+  .hero-title{ font-size:clamp(2.3rem, 6.4vw, 4.3rem); }
+  .hero-sub{
+    max-width:46ch; margin:1.4rem auto 0;
+    color:var(--cream-dim); font-size:1.05rem; line-height:1.65;
+  }
+  .divider-flower{ margin:2.4rem 0 2rem; font-size:1.6rem; color:var(--rose); }
+  .scroll-cue{
+    font-size:.78rem; text-transform:uppercase; letter-spacing:.2em; color:var(--cream-dim2);
+    display:inline-flex; align-items:center; gap:.5rem;
+  }
+  .scroll-cue .arrow{ display:inline-block; animation:bob 1.8s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(5px); } }
+
+  /* ---------- letter ---------- */
+  .letter-title{ font-size:clamp(1.9rem, 4.6vw, 2.7rem); margin-bottom:2rem; }
+  .letter-card{
+    background:var(--card-bg); border:1px solid var(--card-bd); border-radius:18px;
+    padding:2.6rem 2.2rem; backdrop-filter:blur(6px);
+    box-shadow:0 30px 60px var(--shadow);
+  }
+  .letter-card p{ color:var(--cream-dim); font-size:1.05rem; line-height:1.8; }
+  .letter-card p + p{ margin-top:1.1rem; }
+  .signoff{
+    display:block; margin-top:1.8rem; font-family:var(--serif); font-style:italic;
+    color:var(--rose-soft); font-size:1.15rem;
+  }
+
+  /* ---------- celebrate grid ---------- */
+  .celebrate-title{ font-size:clamp(1.9rem, 4.6vw, 2.7rem); margin-bottom:2.6rem; }
+  .celebrate-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1.1rem; text-align:left;
+  }
+  .celebrate-card{
+    background:var(--card-bg); border:1px solid var(--card-bd); border-radius:16px;
+    padding:1.7rem 1.4rem; text-align:center;
+    transition:transform .35s ease, border-color .35s ease, background .35s ease;
+  }
+  .celebrate-card:hover{ transform:translateY(-4px); border-color:rgba(230,160,183,.4); background:rgba(255,255,255,.06); }
+  .celebrate-icon{ font-size:1.6rem; display:block; margin-bottom:.7rem; }
+  .celebrate-card h3{ font-family:var(--serif); font-weight:500; font-size:1.18rem; margin-bottom:.55rem; color:var(--rose-soft); }
+  .celebrate-card p{ color:var(--cream-dim); font-size:.92rem; line-height:1.55; }
+
+  /* ---------- wish garden ---------- */
+  .garden-title{ font-size:clamp(1.9rem, 4.6vw, 2.7rem); }
+  .garden-hint{ color:var(--cream-dim2); font-size:.9rem; margin-top:.8rem; }
+  .garden-row{
+    list-style:none; display:flex; justify-content:center; gap:clamp(.6rem, 3vw, 1.6rem);
+    margin:3rem 0 0; padding:0; flex-wrap:wrap;
+  }
+  .flower-btn{
+    position:relative; background:none; border:none; font-size:clamp(1.7rem, 4vw, 2.3rem);
+    padding:.6rem; border-radius:50%; line-height:1;
+    transition:transform .3s ease;
+  }
+  .flower-btn:hover, .flower-btn:focus-visible, .flower-btn.active{ transform:translateY(-6px) scale(1.12); }
+  .flower-stem{ display:block; width:2px; height:26px; background:rgba(155,200,140,.5); margin:0 auto; }
+
+  .wish-bubble{
+    position:fixed; z-index:60; max-width:240px;
+    background:linear-gradient(160deg, #3a1726, #2a0f1d);
+    border:1px solid var(--card-bd); border-radius:12px;
+    padding:.9rem 1.1rem; font-family:var(--serif); font-style:italic; font-size:.98rem;
+    color:var(--rose-soft); line-height:1.5;
+    box-shadow:0 20px 40px var(--shadow);
+    opacity:0; transform:translate(-50%, -8px); pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .wish-bubble.show{ opacity:1; transform:translate(-50%, -16px); }
+
+  /* ---------- memories ---------- */
+  .memories-title{ font-size:clamp(1.9rem, 4.6vw, 2.7rem); margin-bottom:2.6rem; }
+  .memory-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:.85rem;
+  }
+  .memory-item{ display:flex; flex-direction:column; gap:.6rem; }
+  .memory-photo{
+    aspect-ratio:1/1; border-radius:14px; position:relative; overflow:hidden;
+    background:
+      linear-gradient(160deg, rgba(230,160,183,.25), rgba(42,15,29,.9)),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 8px);
+    border:1px solid var(--card-bd);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .memory-photo span{
+    font-size:.72rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--cream-dim2); text-align:center; padding:0 .6rem;
+  }
+  .memory-caption{ font-family:var(--serif); font-style:italic; color:var(--rose-soft); font-size:1.05rem; }
+
+  /* ---------- closing ---------- */
+  .closing-title{ font-size:clamp(2.1rem, 5.4vw, 3.2rem); }
+  .closing-body{
+    max-width:50ch; margin:1.6rem auto 0; color:var(--cream-dim); font-size:1.05rem; line-height:1.75;
+  }
+  .heart{
+    margin:2.6rem auto 1.4rem; font-size:2.4rem; color:var(--rose);
+    animation:beat 1.8s ease-in-out infinite;
+  }
+  @keyframes beat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.18); } }
+  .made-with{ color:var(--cream-dim2); font-size:.85rem; letter-spacing:.05em; }
+  .closing{ padding-bottom:10rem; }
+
+  /* ---------- floating music player ---------- */
+  .player{
+    position:fixed; left:1.1rem; bottom:1.1rem; z-index:40;
+    display:flex; align-items:center; gap:.7rem;
+    background:rgba(23,8,16,.78); border:1px solid var(--card-bd);
+    border-radius:14px; padding:.6rem .8rem; backdrop-filter:blur(8px);
+    box-shadow:0 18px 36px var(--shadow);
+    max-width:min(78vw, 280px);
+  }
+  .player-art{
+    width:34px; height:34px; border-radius:8px; flex:none;
+    background:linear-gradient(160deg, var(--rose), var(--gold));
+    display:flex; align-items:center; justify-content:center; font-size:1rem; color:var(--bg-deep);
+  }
+  .player-meta{ min-width:0; }
+  .player-title, .player-artist{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .player-title{ font-size:.82rem; color:var(--cream); }
+  .player-artist{ font-size:.72rem; color:var(--cream-dim2); margin-top:.1rem; }
+  .player-bar{
+    width:120px; height:3px; background:rgba(255,255,255,.12); border-radius:3px; margin-top:.45rem; cursor:pointer;
+  }
+  .player-progress{ width:0%; height:100%; background:var(--gold); border-radius:3px; }
+  .player-btn{
+    flex:none; width:32px; height:32px; border-radius:50%; border:1px solid var(--card-bd);
+    background:rgba(255,255,255,.05); color:var(--cream); font-size:.8rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- back to top ---------- */
+  .top-btn{
+    position:fixed; right:1.1rem; bottom:1.1rem; z-index:40;
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--card-bd);
+    background:rgba(23,8,16,.78); color:var(--cream); font-size:1rem;
+    opacity:0; pointer-events:none; transform:translateY(8px);
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .top-btn.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+
+  @media (max-width:680px){
+    .celebrate-grid{ grid-template-columns:1fr 1fr; }
+    .memory-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:420px){
+    .celebrate-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .petal, .scroll-cue .arrow, .intro-hint, .heart{ animation:none !important; }
+    .gift-lid, .gift-ribbon-v, .gift-ribbon-h, .gift-body{ transition:none !important; }
+  }
+</style>
+</head>
+<body class="locked">
+
+  <div class="petal-field" id="petalField" aria-hidden="true"></div>
+
+  <!-- ===== Intro: tap the gift to open the page ===== -->
+  <div class="intro-overlay" id="introOverlay">
+    <button class="gift-box" id="giftBox" aria-label="Open your birthday surprise">
+      <span class="gift-bow"></span>
+      <span class="gift-ribbon-v"></span>
+      <span class="gift-lid"></span>
+      <span class="gift-ribbon-h"></span>
+      <span class="gift-body"></span>
+    </button>
+    <p class="intro-hint">tap the gift to begin</p>
+  </div>
+
+  <main class="page" id="page">
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="hero">
+      <p class="eyebrow"><!-- EDIT: hero eyebrow -->a birthday letter, written in bloom</p>
+      <h1 class="hero-title">Happy Birthday,<br><span class="glow"><!-- EDIT: recipient's name -->My Love</span></h1>
+      <p class="hero-sub"><!-- EDIT: hero subtitle -->Today, the whole world pauses for a moment to celebrate the day you were born into mine.</p>
+      <div class="divider-flower">✿</div>
+      <a href="#letter" class="scroll-cue">discover your surprise <span class="arrow">↓</span></a>
+    </section>
+
+    <!-- ===== Letter ===== -->
+    <section class="letter" id="letter">
+      <p class="eyebrow">from my heart to yours</p>
+      <h2 class="letter-title">Another Year,<br><span class="glow">Another Reason to Celebrate You</span></h2>
+      <div class="letter-card">
+        <!-- EDIT: your message — write this in your own words -->
+        <p>I could have sent flowers, or a card, but neither felt like quite enough. So instead, I built you this — a small corner of the internet that exists for one reason only: to remind you how loved you are.</p>
+        <p>You make ordinary days feel like occasions, and on the days that already are occasions, you somehow make them unforgettable. Thank you for being exactly, wonderfully you.</p>
+        <span class="signoff">— yours, today and always</span>
+      </div>
+    </section>
+
+    <!-- ===== Celebrate grid ===== -->
+    <section class="celebrate" id="celebrate">
+      <p class="eyebrow">a few of many reasons</p>
+      <h2 class="celebrate-title">What I Celebrate About You</h2>
+      <div class="celebrate-grid">
+        <!-- EDIT: these six cards — swap the icon, title, and line for anything that's true and specific to your person -->
+        <div class="celebrate-card"><span class="celebrate-icon">🌙</span><h3>Your Soul</h3><p>Quiet, deep, and endlessly kind — the world is better for having you in it.</p></div>
+        <div class="celebrate-card"><span class="celebrate-icon">🌸</span><h3>Your Kindness</h3><p>You make space for everyone, and somehow still have plenty left over for me.</p></div>
+        <div class="celebrate-card"><span class="celebrate-icon">☀️</span><h3>Your Laughter</h3><p>My favorite sound. I'd choose it over silence every single time.</p></div>
+        <div class="celebrate-card"><span class="celebrate-icon">🍃</span><h3>Your Strength</h3><p>You carry more than anyone realizes, and you do it with grace.</p></div>
+        <div class="celebrate-card"><span class="celebrate-icon">✨</span><h3>Simply You</h3><p>No edits needed — you were already enough before I even asked.</p></div>
+        <div class="celebrate-card"><span class="celebrate-icon">🕊️</span><h3>Your Heart</h3><p>Big enough to forgive easily, and brave enough to love loudly.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Wish garden (signature interaction) ===== -->
+    <section class="garden" id="garden">
+      <p class="eyebrow">your birthday garden</p>
+      <h2 class="garden-title">A Garden Grown<br><span class="glow">Just for You</span></h2>
+      <p class="garden-hint">hover or tap a flower — a wish is hiding inside</p>
+      <ul class="garden-row" id="gardenRow">
+        <!-- EDIT: change the wish in each data-wish attribute -->
+        <li><button class="flower-btn" data-wish="May this year hand you everything you've quietly been hoping for.">🌹</button><span class="flower-stem"></span></li>
+        <li><button class="flower-btn" data-wish="Thank you for choosing me, again and again.">🌼</button><span class="flower-stem"></span></li>
+        <li><button class="flower-btn" data-wish="You bring calm to every room you walk into.">🪷</button><span class="flower-stem"></span></li>
+        <li><button class="flower-btn" data-wish="I fall for you a little more every single day.">🌺</button><span class="flower-stem"></span></li>
+        <li><button class="flower-btn" data-wish="You turn ordinary days into something worth remembering.">🌻</button><span class="flower-stem"></span></li>
+        <li><button class="flower-btn" data-wish="Here's to many more years of us.">🌷</button><span class="flower-stem"></span></li>
+      </ul>
+    </section>
+
+    <!-- ===== Memories ===== -->
+    <section class="memories" id="memories">
+      <p class="eyebrow">a few favorites</p>
+      <h2 class="memories-title">Moments I Hold Onto</h2>
+      <!-- EDIT: replace each .memory-photo's background (or swap the whole div for an <img>) with your own photos -->
+      <div class="memory-grid">
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">you</p></div>
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">make</p></div>
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">every</p></div>
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">ordinary</p></div>
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">day</p></div>
+        <div class="memory-item"><div class="memory-photo"><span>your photo here</span></div><p class="memory-caption">extraordinary</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Closing ===== -->
+    <section class="closing" id="closing">
+      <h2 class="closing-title">You Are Cherished<br><span class="glow">Beyond What Words Can Hold</span></h2>
+      <!-- EDIT: closing message -->
+      <p class="closing-body">On this day that belongs entirely to you, I just want you to know: loving you is the easiest, best decision I keep making, again and again. Happy birthday — today, and every day after.</p>
+      <div class="heart" aria-hidden="true">♥</div>
+      <p class="made-with">made with care, just for you 🌷</p>
+    </section>
+
+  </main>
+
+  <!-- ===== Floating music player =====
+       EDIT: add your song's web address inside the <source src="..."> tag below.
+       If you leave it empty, the player still looks right but won't play audio. -->
+  <div class="player" id="player">
+    <div class="player-art" aria-hidden="true">♪</div>
+    <div class="player-meta">
+      <p class="player-title">Your Song Title</p>
+      <p class="player-artist">— add artist name —</p>
+      <div class="player-bar" id="playerBar"><div class="player-progress" id="playerProgress"></div></div>
+    </div>
+    <button class="player-btn" id="playBtn" aria-label="Play song">▶</button>
+    <audio id="audio" preload="none">
+      <source src="" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <button class="top-btn" id="topBtn" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- ambient petals ---- */
+  if(!reduceMotion){
+    var field = document.getElementById('petalField');
+    var count = window.innerWidth < 600 ? 12 : 22;
+    for(var i=0;i<count;i++){
+      var p = document.createElement('span');
+      p.className = 'petal';
+      var size = (8 + Math.random()*10).toFixed(0) + 'px';
+      p.style.setProperty('--x', (Math.random()*100) + '%');
+      p.style.setProperty('--size', size);
+      p.style.setProperty('--duration', (10 + Math.random()*9).toFixed(1) + 's');
+      p.style.setProperty('--delay', (-Math.random()*18).toFixed(1) + 's');
+      p.style.setProperty('--sway', (Math.random()*60 - 30).toFixed(0) + 'px');
+      p.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2c3 3 3 7 0 10-3-3-3-7 0-10Z" fill="#e6a0b7"/></svg>';
+      field.appendChild(p);
+    }
+  }
+
+  /* ---- intro gift box ---- */
+  var box = document.getElementById('giftBox');
+  var overlay = document.getElementById('introOverlay');
+  function openGift(){
+    box.classList.add('opened');
+    box.setAttribute('aria-disabled','true');
+    setTimeout(function(){
+      overlay.classList.add('hide');
+      document.body.classList.remove('locked');
+    }, reduceMotion ? 80 : 650);
+  }
+  box.addEventListener('click', openGift);
+
+  /* ---- wish garden tooltip ---- */
+  var bubble = document.createElement('div');
+  bubble.className = 'wish-bubble';
+  bubble.setAttribute('role','status');
+  document.body.appendChild(bubble);
+  var activeFlower = null;
+
+  function showWish(btn){
+    var rect = btn.getBoundingClientRect();
+    bubble.textContent = btn.getAttribute('data-wish');
+    bubble.style.left = (rect.left + rect.width/2) + 'px';
+    bubble.style.top = rect.top + 'px';
+    bubble.classList.add('show');
+    btn.classList.add('active');
+    activeFlower = btn;
+  }
+  function hideWish(){
+    bubble.classList.remove('show');
+    if(activeFlower) activeFlower.classList.remove('active');
+    activeFlower = null;
+  }
+
+  document.querySelectorAll('.flower-btn').forEach(function(btn){
+    btn.addEventListener('mouseenter', function(){ showWish(btn); });
+    btn.addEventListener('mouseleave', hideWish);
+    btn.addEventListener('focus', function(){ showWish(btn); });
+    btn.addEventListener('blur', hideWish);
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(activeFlower === btn){ hideWish(); } else { showWish(btn); }
+    });
+  });
+  document.addEventListener('click', function(){ if(activeFlower) hideWish(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideWish(); });
+
+  /* ---- music player ---- */
+  var audio = document.getElementById('audio');
+  var playBtn = document.getElementById('playBtn');
+  var bar = document.getElementById('playerBar');
+  var progress = document.getElementById('playerProgress');
+  var hasSrc = !!(audio.querySelector('source') && audio.querySelector('source').getAttribute('src'));
+
+  if(!hasSrc){ playBtn.title = 'Add your song\'s file address in the HTML to enable playback'; }
+
+  playBtn.addEventListener('click', function(){
+    if(!hasSrc){ return; }
+    if(audio.paused){
+      audio.play();
+      playBtn.textContent = '⏸';
+      playBtn.setAttribute('aria-label','Pause song');
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+      playBtn.setAttribute('aria-label','Play song');
+    }
+  });
+  audio.addEventListener('timeupdate', function(){
+    if(audio.duration){
+      progress.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    }
+  });
+  bar.addEventListener('click', function(e){
+    if(!hasSrc || !audio.duration) return;
+    var rect = bar.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = ratio * audio.duration;
+  });
+
+  /* ---- back to top ---- */
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function(){
+    topBtn.classList.toggle('show', window.scrollY > 700);
+  });
+  topBtn.addEventListener('click', function(){
+    window.scrollTo({ top:0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
